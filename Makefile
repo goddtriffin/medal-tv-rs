@@ -1,6 +1,11 @@
 $(VERBOSE).SILENT:
 .DEFAULT_GOAL := help
 
+ifndef ADMIT
+ADMIT := $(shell command -v admit >/dev/null 2>&1 && echo admit)
+endif
+export ADMIT
+
 .PHONY: help
 help: # Prints out help
 	@IFS=$$'\n' ; \
@@ -22,21 +27,21 @@ help: # Prints out help
 .PHONY: lint
 lint: ## lints the codebase using rustfmt and Clippy
 	cargo fmt
-	cargo clippy --workspace --all-targets --all-features -- -D warnings
+	$(ADMIT) cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 .PHONY: test
 test: ## runs tests
 	cargo fmt --check
-	cargo check
-	cargo clippy --tests
-	cargo test
+	$(ADMIT) cargo check
+	$(ADMIT) cargo clippy --tests
+	$(ADMIT) cargo test
 
 .PHONY: fix
 fix: ## fixes the codebase
-	cargo fix --allow-dirty --allow-staged
-	cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
+	$(ADMIT) cargo fix --allow-dirty --allow-staged
+	$(ADMIT) cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
 
 .PHONY: publish_dry_run
 publish_dry_run: ## dry run of publishing libraries to crates.io
-	cargo publish --package medal-tv-rs --dry-run
+	$(ADMIT) cargo publish --package medal-tv-rs --dry-run
 	cargo package --package medal-tv-rs --list
